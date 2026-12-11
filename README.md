@@ -1,22 +1,17 @@
-# Portfolio IA façon zine
+# Portfolio de Thibaut Juillard
 
-
-## Structure des fichiers
+Site statique publié avec GitHub Pages : https://thibaut3.github.io/portfolio/
 
 ```
-index.html          → Accueil
-a-propos.html        → Page "à propos" (format interview)
-parcours.html        → Formation, chronologie, certifications
-projets.html         → Liste de tous les projets
-modele-projet.html   → Modèle VIERGE à dupliquer pour un nouveau projet
-css/style.css        → Toute la mise en forme
-js/main.js           → Petit script (juste l'année du footer)
+index.html      → Accueil
+a-propos.html   → À propos
+parcours.html   → Formation et certifications
+projets.html    → Liste des projets
+projet-N.html   → Détail d'un projet
+css/style.css   → Mise en forme
+sitemap.xml     → Liste des pages pour Google
 ```
 
-## Lien vers Kaggle
-
-Dans chaque page projet, le bouton "Voir le code sur Kaggle" pointe vers :
-```
-https://www.kaggle.com/thibautjuill
-```
-
+Pour ajouter un projet : copier une page `projet-N.html` (adapter titre, description,
+`canonical` et balises `og:`), l'ajouter à `projets.html`, à la navigation entre projets
+et à `sitemap.xml`.

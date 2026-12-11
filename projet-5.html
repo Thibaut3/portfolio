@@ -20,16 +20,10 @@
 </head>
 <body>
 
-<header class="masthead">
-  <div class="masthead__top">
-    <div>
-      <p class="masthead__title"><a href="index.html">DAILY NEWS</a></p>
-      <p class="masthead__sub">cahier de bord - intelligence artificielle &amp; data science</p>
-    </div>
-    <span class="masthead__issue">Dossier <span num-projet></span>/<span nb-projets></span></span>
-  </div>
+<header class="header">
+  <a class="brand" href="./">Thibaut Juillard</a>
   <nav class="nav" aria-label="Navigation principale">
-    <a href="index.html">Accueil</a>
+    <a href="./">Accueil</a>
     <a href="a-propos.html">À propos</a>
     <a href="parcours.html">Parcours</a>
     <a href="projets.html" aria-current="page">Projets</a>
@@ -39,10 +33,9 @@
 
 <main>
 
-  <section class="wrap project-hero torn-bottom">
-    <p class="dossier-num" aria-hidden="true" num-projet></p>
+  <section class="wrap project-hero">
     <p class="kicker">Computer Vision · Imagerie Médicale · Segmentation Sémantique</p>
-    <h1 class="misprint" data-text="Segmenter avant de conclure">Segmenter avant de conclure</h1>
+    <h1>Segmenter avant de conclure</h1>
     <p class="subtitle">Un U-Net entraîné à délimiter les tumeurs cérébrales sur IRM, épaulé par une tête de classification qui vérifie d'abord qu'une tumeur est bien présente avant de laisser passer le masque de segmentation.</p>
 
     <div class="meta-row">
@@ -52,24 +45,22 @@
     </div>
 
     <ul class="taglist" aria-label="Technologies utilisées">
-      <li class="stamp stamp--pink">PyTorch</li>
-      <li class="stamp stamp--blue">U-Net</li>
-      <li class="stamp">BraTS2020</li>
-      <li class="stamp">Dice Loss</li>
+      <li>PyTorch</li>
+      <li>U-Net</li>
+      <li>BraTS2020</li>
+      <li>Dice Loss</li>
     </ul>
   </section>
 
   <section class="wrap section">
-    <p class="section__label">Le contexte</p>
     <h2>Le problème à résoudre</h2>
     <div class="prose">
-      <p class="dropcap">Le jeu de données BraTS2020 contient des coupes d'IRM cérébrales multimodales (4 channels) accompagnées, pour chaque pixel, d'une étiquette parmi quatre classes : fond, cœur nécrotique, œdème péritumoral et tumeur réhaussée. L'objectif n'est plus de dire « il y a une tumeur ou non » comme dans une tâche de classification, mais de tracer son contour exact, pixel par pixel (l'information dont un radiologue a réellement besoin pour évaluer un volume tumoral ou planifier une intervention).</p>
+      <p>Le jeu de données BraTS2020 contient des coupes d'IRM cérébrales multimodales (4 channels) accompagnées, pour chaque pixel, d'une étiquette parmi quatre classes : fond, cœur nécrotique, œdème péritumoral et tumeur réhaussée. L'objectif n'est plus de dire « il y a une tumeur ou non » comme dans une tâche de classification, mais de tracer son contour exact, pixel par pixel (l'information dont un radiologue a réellement besoin pour évaluer un volume tumoral ou planifier une intervention).</p>
       <p>Le piège classique d'un U-Net entraîné seul sur ce type de données : il a tendance à faire apparaître de petits « masques fantômes » sur des coupes parfaitement saines, simplement parce qu'une partie du signal ressemble localement à de la texture tumorale. En imagerie médicale, ce genre de faux positif n'est pas anodin.</p>
     </div>
   </section>
 
   <section class="wrap section">
-    <p class="section__label">L'approche</p>
     <h2>Comment j'ai construit la solution</h2>
     <div class="prose">
       <p>Pour éviter de mélanger les coupes d'un même patient entre train, validation et test (un piège classique qui gonfle artificiellement les scores), le split se fait au niveau du <code>volume</code> (le patient), pas de la coupe individuelle : 70&nbsp;% des volumes pour l'entraînement, 15&nbsp;% pour la validation, 15&nbsp;% pour le test.</p>
@@ -134,7 +125,6 @@
   </section>
 
   <section class="wrap section">
-    <p class="section__label">Résultats</p>
     <h2>Ce que le modèle donne en pratique</h2>
     <div class="stat-grid">
       <div class="stat"><b>80,99%</b><span>Meilleur Dice moyen tumeur (C1+C2+C3), époque 4</span></div>
@@ -149,7 +139,6 @@
   </section>
 
   <section class="wrap section">
-    <p class="section__label">Ce que j'ai retenu</p>
     <h2>Le vrai apprentissage</h2>
     <div class="prose">
       <p>Ce projet m'a surtout montré l'intérêt de séparer explicitement « y a-t-il une tumeur ? » de « où est-elle exactement ? ». Un U-Net seul, entraîné à minimiser une Dice Loss globale, n'a aucune incitation directe à produire un masque parfaitement vide sur une coupe saine (un léger bruit suffit à faire apparaître quelques pixels prédits à tort). En greffant une tête de classification légère sur le bottleneck et en l'utilisant comme filtre à l'inférence, on obtient une sécurité supplémentaire à un coût d'entraînement quasi nul, puisqu'elle partage l'essentiel de l'encodeur avec la tâche de segmentation.</p>
@@ -171,40 +160,10 @@
 </main>
 
 <footer class="site-footer">
-  <div class="wrap">
-    <div>
-      <h3>On en parle ?</h3>
-      <p><a href="mailto:thibautjuillard21@gmail.com">thibautjuillard21@gmail.com</a></p>
-    </div>
-    <div>
-      <h3>Ailleurs</h3>
-      <p>
-        <a href="https://www.linkedin.com/in/thibaut-juillard-b50321193/" target="_blank" rel="noopener">LinkedIn</a> ·
-        <a href="https://github.com/Thibaut3" target="_blank" rel="noopener">GitHub</a> ·
-        <a href="https://www.kaggle.com/thibautjuill" target="_blank" rel="noopener">Kaggle</a>
-      </p>
-    </div>
-    <div class="site-stamp" role="img" aria-label="Édition 2026, imprimé numériquement"><span data-year>Édition</span></div>
-  </div>
-  <small>Merci de prendre le temps de parcourir mon Portfolio, j'essaie de le maintenir à jour !</small>
+  <p>© <span data-year>2026</span> Thibaut Juillard · <a href="mailto:thibautjuillard21@gmail.com">thibautjuillard21@gmail.com</a></p>
+  <p class="links"><a href="https://www.linkedin.com/in/thibaut-juillard-b50321193/" rel="me noopener" target="_blank">LinkedIn</a><a href="https://github.com/Thibaut3" rel="me noopener" target="_blank">GitHub</a><a href="https://www.kaggle.com/thibautjuill" rel="me noopener" target="_blank">Kaggle</a></p>
 </footer>
 
-<style>
-  .code-block {
-    background: #f4f1ea;
-    border: 1px solid #ddd6c5;
-    border-radius: 4px;
-    padding: 1rem 1.25rem;
-    overflow-x: auto;
-    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-    font-size: 0.82rem;
-    line-height: 1.5;
-    margin: 1.25rem 0;
-  }
-  .code-block code {
-    white-space: pre;
-  }
-</style>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
@@ -214,8 +173,8 @@
     loss: {
       caption: "Loss d'entraînement et de validation à chaque epoch. Survolez la courbe pour voir la valeur exacte.",
       datasets: [
-        { label: "Train Loss", data: [0.5117, 0.2896, 0.1960, 0.1767, 0.1655], color: "#d6336c" },
-        { label: "Val Loss", data: [0.6483, 0.6047, 0.6080, 0.6160, 0.6087], color: "#1971c2" }
+        { label: "Train Loss", data: [0.5117, 0.2896, 0.1960, 0.1767, 0.1655], color: "#2563eb" },
+        { label: "Val Loss", data: [0.6483, 0.6047, 0.6080, 0.6160, 0.6087], color: "#d97706" }
       ],
       yTitle: "Loss"
     },
@@ -223,9 +182,9 @@
       caption: "Dice Score par classe sur la validation (BG = fond, C1 = nécrotique, C2 = œdème, C3 = réhaussée).",
       datasets: [
         { label: "BG (fond)", data: [0.931, 0.999, 0.999, 0.999, 0.999], color: "#868e96" },
-        { label: "C1 (nécrotique)", data: [0.403, 0.768, 0.784, 0.792, 0.792], color: "#d6336c" },
-        { label: "C2 (œdème)", data: [0.787, 0.795, 0.789, 0.802, 0.794], color: "#1971c2" },
-        { label: "C3 (réhaussée)", data: [0.803, 0.817, 0.798, 0.836, 0.828], color: "#2f9e44" }
+        { label: "C1 (nécrotique)", data: [0.403, 0.768, 0.784, 0.792, 0.792], color: "#2563eb" },
+        { label: "C2 (œdème)", data: [0.787, 0.795, 0.789, 0.802, 0.794], color: "#d97706" },
+        { label: "C3 (réhaussée)", data: [0.803, 0.817, 0.798, 0.836, 0.828], color: "#059669" }
       ],
       yTitle: "Dice Score",
       yMin: 0, yMax: 1
@@ -322,4 +281,4 @@
 
 <script src="js/main.js"></script>
 </body>
-</html>
+</html>

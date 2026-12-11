@@ -20,16 +20,10 @@
 </head>
 <body>
 
-<header class="masthead">
-  <div class="masthead__top">
-    <div>
-      <p class="masthead__title"><a href="index.html">DAILY NEWS</a></p>
-      <p class="masthead__sub">cahier de bord - intelligence artificielle &amp; data science</p>
-    </div>
-    <span class="masthead__issue">Dossier <span num-projet></span>/<span nb-projets></span></span>
-  </div>
+<header class="header">
+  <a class="brand" href="./">Thibaut Juillard</a>
   <nav class="nav" aria-label="Navigation principale">
-    <a href="index.html">Accueil</a>
+    <a href="./">Accueil</a>
     <a href="a-propos.html">À propos</a>
     <a href="parcours.html">Parcours</a>
     <a href="projets.html" aria-current="page">Projets</a>
@@ -39,10 +33,9 @@
 
 <main>
 
-  <section class="wrap project-hero torn-bottom">
-    <p class="dossier-num" aria-hidden="true" num-projet></p>
+  <section class="wrap project-hero">
     <p class="kicker">NLP · LLM · Pré-entraînement · SFT · Reinforcement Learning</p>
-    <h1 class="misprint" data-text="Un LLM, de zéro">Un LLM, de zéro</h1>
+    <h1>Un LLM, de zéro</h1>
     <p class="subtitle">Un petit modèle de langage français de 105 millions de paramètres, codé couche par couche dans PyTorch, puis pré-entraîné sur Wikipédia, affiné sur des instructions et enfin aligné par apprentissage par renforcement (GRPO). Trois entraînements, environ 12 heures de GPU gratuit.</p>
 
     <div class="meta-row">
@@ -52,19 +45,18 @@
     </div>
 
     <ul class="taglist" aria-label="Technologies utilisées">
-      <li class="stamp stamp--pink">PyTorch</li>
-      <li class="stamp stamp--blue">Transformer</li>
-      <li class="stamp">SFT</li>
-      <li class="stamp">GRPO</li>
-      <li class="stamp stamp--yellow">Tokenizer BPE</li>
+      <li>PyTorch</li>
+      <li>Transformer</li>
+      <li>SFT</li>
+      <li>GRPO</li>
+      <li>Tokenizer BPE</li>
     </ul>
   </section>
 
   <section class="wrap section">
-    <p class="section__label">Le contexte</p>
     <h2>Pourquoi tout refaire à la main ?</h2>
     <div class="prose">
-      <p class="dropcap">Utiliser un LLM via une API ou charger un modèle depuis Hugging Face ne dit pas grand-chose de ce qui se passe à l'intérieur. Ce projet part d'une envie simple : comprendre chaque étape de la vie d'un modèle de langage en la reconstruisant moi-même, de la définition des couches jusqu'à l'alignement final, avec les mêmes ingrédients que les modèles modernes (famille LLaMA / Qwen), mais à une échelle qui tient sur un GPU Tesla T4 gratuit de Kaggle.</p>
+      <p>Utiliser un LLM via une API ou charger un modèle depuis Hugging Face ne dit pas grand-chose de ce qui se passe à l'intérieur. Ce projet part d'une envie simple : comprendre chaque étape de la vie d'un modèle de langage en la reconstruisant moi-même, de la définition des couches jusqu'à l'alignement final, avec les mêmes ingrédients que les modèles modernes (famille LLaMA / Qwen), mais à une échelle qui tient sur un GPU Tesla T4 gratuit de Kaggle.</p>
       <p>Il n'y a pas de dépôt de code public pour ce projet : cette page sert donc de compte rendu complet. J'y détaille l'architecture, les trois phases d'entraînement, les hyperparamètres, les résultats mesurés et, surtout, les limites du modèle obtenu.</p>
     </div>
 
@@ -74,7 +66,6 @@
   </section>
 
   <section class="wrap section">
-    <p class="section__label">L'architecture</p>
     <h2>Un Transformer moderne en 105 M de paramètres</h2>
     <div class="prose">
       <p>Le modèle est un Transformer <em>decoder-only</em> à 6 couches, de dimension 1024, avec un contexte de 512 tokens. Plutôt que de recopier l'architecture GPT-2 d'origine, j'ai repris les choix qui se sont imposés dans les modèles récents :</p>
@@ -103,7 +94,6 @@
   </section>
 
   <section class="wrap section">
-    <p class="section__label">Étape 0</p>
     <h2>Le tokenizer</h2>
     <div class="prose">
       <p>Avant d'entraîner quoi que ce soit, il faut transformer le texte en nombres. J'ai entraîné un tokenizer <strong>BPE au niveau de l'octet</strong> avec la bibliothèque <code>tokenizers</code> de Hugging Face, avec un vocabulaire de 32 000 tokens, directement sur du texte français. Quatre tokens spéciaux sont réservés : <code>[PAD]</code> (0), <code>[UNK]</code> (1), <code>[BOS]</code> (2) et <code>[EOS]</code> (3). Un post-processeur ajoute automatiquement <code>[BOS]</code> au début et <code>[EOS]</code> à la fin de chaque séquence.</p>
@@ -112,7 +102,6 @@
   </section>
 
   <section class="wrap section">
-    <p class="section__label">Étape 1</p>
     <h2>Le pré-entraînement : apprendre le français</h2>
     <div class="prose">
       <p>Le modèle apprend d'abord à prédire le token suivant sur la <strong>Wikipédia française</strong> (jeu <code>wikimedia/wikipedia</code>, édition 20231101.fr). Je l'ai traité par tranches de 30 000 articles, soit environ 34 500 séquences de 512 tokens par tranche, en enchaînant les runs à partir du checkpoint précédent pour contourner la limite de temps de Kaggle.</p>
@@ -132,7 +121,6 @@
   </section>
 
   <section class="wrap section">
-    <p class="section__label">Étape 2</p>
     <h2>Le SFT : apprendre à répondre</h2>
     <div class="prose">
       <p>Un modèle pré-entraîné ne fait que continuer du texte. Pour qu'il réponde à des consignes, je l'ai affiné (<em>Supervised Fine-Tuning</em>) sur <strong>French-Alpaca-dataset-Instruct-110K</strong> de jpacifico : 110 154 exemples retenus sur 110 368. Chaque exemple est mis en forme dans un gabarit de type Alpaca, en français :</p>
@@ -169,7 +157,6 @@
   </section>
 
   <section class="wrap section">
-    <p class="section__label">Étape 3</p>
     <h2>GRPO : l'apprentissage par renforcement</h2>
     <div class="prose">
       <p>La dernière étape utilise <strong>GRPO</strong> (<em>Group Relative Policy Optimization</em>), la méthode popularisée par DeepSeek. Principe : pour chaque prompt, le modèle génère un <strong>groupe de 8 réponses</strong> ; chacune reçoit une récompense, et l'avantage de chaque réponse est calculé par rapport à la moyenne et à l'écart-type de <em>son propre groupe</em>. Pas besoin d'un modèle critique (value model) séparé comme dans PPO, ce qui économise beaucoup de mémoire.</p>
@@ -201,7 +188,6 @@ loss  = -(surr - 0.06 * kl).mean()</code></pre>
   </section>
 
   <section class="wrap section">
-    <p class="section__label">Résultats</p>
     <h2>Ce que le modèle donne en pratique</h2>
     <div class="stat-grid">
       <div class="stat"><b>0,77 → 0,83</b><span>Reward moyenne GRPO (step 10 → fenêtre finale)</span></div>
@@ -233,7 +219,6 @@ R : [une phrase correcte mais très courte]                      (correct, court
   </section>
 
   <section class="wrap section">
-    <p class="section__label">Les limites</p>
     <h2>Ce qui ne marche pas, et pourquoi</h2>
     <div class="prose">
       <p>Trois facteurs se cumulent. D'abord la <strong>taille</strong> : 105 M de paramètres, c'est environ mille fois moins que les modèles de pointe, et la capacité à stocker des connaissances en dépend directement. Ensuite les <strong>données</strong> : deux tranches de 30 000 articles ne représentent qu'une fraction minuscule de Wikipédia FR, et des epochs répétées conduisent à la mémorisation, visible dans les loss en escalier. Enfin la <strong>récompense heuristique</strong> du GRPO : elle optimise la forme, pas le fond.</p>
@@ -241,7 +226,6 @@ R : [une phrase correcte mais très courte]                      (correct, court
   </section>
 
   <section class="wrap section">
-    <p class="section__label">Ce que j'ai retenu</p>
     <h2>Le vrai apprentissage</h2>
     <div class="prose">
       <p>Ce projet m'a fait toucher du doigt ce que les articles de recherche décrivent en une ligne : la différence entre <em>prédire le texte</em>, <em>suivre une consigne</em> et <em>optimiser une récompense</em> est concrète, mesurable, et chacune de ces étapes a ses propres pièges (masquage de la loss au SFT, estimateur de KL et granularité du ratio au GRPO).</p>
@@ -257,38 +241,10 @@ R : [une phrase correcte mais très courte]                      (correct, court
 </main>
 
 <footer class="site-footer">
-  <div class="wrap">
-    <div>
-      <h3>On en parle ?</h3>
-      <p><a href="mailto:thibautjuillard21@gmail.com">thibautjuillard21@gmail.com</a></p>
-    </div>
-    <div>
-      <h3>Ailleurs</h3>
-      <p>
-        <a href="https://www.linkedin.com/in/thibaut-juillard-b50321193/" target="_blank" rel="noopener">LinkedIn</a> ·
-        <a href="https://github.com/Thibaut3" target="_blank" rel="noopener">GitHub</a> ·
-        <a href="https://www.kaggle.com/thibautjuill" target="_blank" rel="noopener">Kaggle</a>
-      </p>
-    </div>
-    <div class="site-stamp" role="img" aria-label="Édition 2026, imprimé numériquement"><span data-year>Édition</span></div>
-  </div>
-  <small>Merci de prendre le temps de parcourir mon Portfolio, j'essaie de le maintenir à jour !</small>
+  <p>© <span data-year>2026</span> Thibaut Juillard · <a href="mailto:thibautjuillard21@gmail.com">thibautjuillard21@gmail.com</a></p>
+  <p class="links"><a href="https://www.linkedin.com/in/thibaut-juillard-b50321193/" rel="me noopener" target="_blank">LinkedIn</a><a href="https://github.com/Thibaut3" rel="me noopener" target="_blank">GitHub</a><a href="https://www.kaggle.com/thibautjuill" rel="me noopener" target="_blank">Kaggle</a></p>
 </footer>
 
-<style>
-  .code-block {
-    background: #f4f1ea;
-    border: 1px solid #ddd6c5;
-    border-radius: 4px;
-    padding: 1rem 1.25rem;
-    overflow-x: auto;
-    font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
-    font-size: 0.82rem;
-    line-height: 1.5;
-    margin: 1.25rem 0;
-  }
-  .code-block code { white-space: pre; }
-</style>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
@@ -298,21 +254,21 @@ R : [une phrase correcte mais très courte]                      (correct, court
       caption: "Loss SFT relevée à des points clés (valeurs approximatives lues dans les logs) : la chute à chaque epoch trahit la mémorisation.",
       labels: ["Début", "Fin epoch 1", "Fin epoch 2", "Fin epoch 3"],
       xTitle: "Moment de l'entraînement",
-      datasets: [{ label: "Loss SFT", data: [4.56, 1.41, 1.0, 0.23], color: "#d6336c" }],
+      datasets: [{ label: "Loss SFT", data: [4.56, 1.41, 1.0, 0.23], color: "#2563eb" }],
       yTitle: "Loss"
     },
     reward: {
       caption: "Reward moyenne GRPO : environ 0,77 au step 10 et 0,83 en moyenne sur la fenêtre du step 500 (deux repères seulement).",
       labels: ["Step 10", "Step 500 (moy.)"],
       xTitle: "Step GRPO",
-      datasets: [{ label: "Reward moyenne", data: [0.77, 0.8315], color: "#2f9e44" }],
+      datasets: [{ label: "Reward moyenne", data: [0.77, 0.8315], color: "#059669" }],
       yTitle: "Reward", yMin: 0, yMax: 1
     },
     kl: {
       caption: "Divergence KL entre la politique et le modèle SFT de référence : de 0 au départ à environ 0,10 (ordre de grandeur, entre 0,09 et 0,12).",
       labels: ["Step 0", "Step 500"],
       xTitle: "Step GRPO",
-      datasets: [{ label: "KL (approx.)", data: [0, 0.10], color: "#1971c2" }],
+      datasets: [{ label: "KL (approx.)", data: [0, 0.10], color: "#d97706" }],
       yTitle: "KL", yMin: 0, yMax: 0.2
     }
   };
